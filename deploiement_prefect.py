@@ -28,7 +28,7 @@ def main():
         tags=["prediction", "evaluation", "hourly", "mlops"],
     )
 
-    # Vérification du code : lancement manuel uniquement (bouton Run / prefect deployment run)
+    # Vérification du code : lancement manuel uniquement
     code_deploy = code_flow.to_deployment(
         name="ml-pipeline-code",
         tags=["quality", "manual-only", "mlops"],

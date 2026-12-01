@@ -24,7 +24,7 @@ def pull_repository():
         check=True,
     ).stdout.strip()
     if remotes:
-        subprocess.run([git_bin, "pull", "--ff-only"], check=True)
+        subprocess.run([git_bin, "pull", "--ff-only", "origin", "main"], check=True)
 
 
 @task
