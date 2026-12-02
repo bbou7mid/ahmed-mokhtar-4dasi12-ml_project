@@ -81,6 +81,27 @@ def evaluate_model_task(model, x_test, y_test):
     return main_evaluate(model, x_test, y_test)
 
 
+@task
+def start_api_task():
+    subprocess.run(
+        [
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ],
+        check=True,
+    )
+
+
+@flow(name="api")
+def api_flow():
+    start_api_task()
+
+
 @flow(name="code")
 def code_flow():
     format_code()
@@ -122,7 +143,7 @@ def main():
     parser.add_argument(
         "--flow",
         required=True,
-        choices=["all", "train", "entrainement", "evaluate", "code"],
+        choices=["all", "train", "entrainement", "evaluate", "code", "api"],
         help="Flow name to execute",
     )
     args = parser.parse_args()
@@ -135,6 +156,8 @@ def main():
         evaluate_flow()
     elif args.flow == "code":
         code_flow()
+    elif args.flow == "api":
+        api_flow()
 
 
 if __name__ == "__main__":
