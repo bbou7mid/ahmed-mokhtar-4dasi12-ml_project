@@ -89,7 +89,7 @@ def start_api_task():
             "app:app",
             "--reload",
             "--host",
-            "0.0.0.0",
+            "127.0.0.1",
             "--port",
             "8000",
         ],
