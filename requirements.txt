@@ -12,3 +12,5 @@ black
 flake8
 bandit
 pytest
+streamlit==1.68.0
+requests==2.34.2
