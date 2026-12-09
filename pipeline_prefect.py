@@ -8,8 +8,8 @@ from main import (
     load_model as main_load,
     prepare_data as main_prepare,
     save_model as main_save,
-    train_model as main_train,
 )
+from model_pipeline import train_model as main_train
 
 TARGET_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
 
@@ -62,8 +62,14 @@ def prepare_data_task():
 
 
 @task
-def train_model_task(x_train, y_train):
-    return main_train(x_train, y_train)
+def train_model_task(x_train, y_train, n_estimators=100, max_depth=None, run_name=None):
+    return main_train(
+        x_train,
+        y_train,
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        run_name=run_name,
+    )
 
 
 @task
@@ -97,9 +103,20 @@ def start_api_task():
     )
 
 
+@task
+def start_mlflow_task():
+    make_bin = shutil.which("make") or "make"
+    subprocess.run([make_bin, "mlflow"], check=True)
+
+
 @flow(name="api")
 def api_flow():
     start_api_task()
+
+
+@flow(name="mlflow")
+def mlflow_flow():
+    start_mlflow_task()
 
 
 @flow(name="code")
@@ -111,9 +128,9 @@ def code_flow():
 
 
 @flow(name="train")
-def train_flow():
+def train_flow(n_estimators=100, max_depth=None, run_name=None):
     x_train, _, y_train, _ = prepare_data_task()
-    model = train_model_task(x_train, y_train)
+    model = train_model_task(x_train, y_train, n_estimators, max_depth, run_name)
     save_model_task(model)
 
 
@@ -143,21 +160,26 @@ def main():
     parser.add_argument(
         "--flow",
         required=True,
-        choices=["all", "train", "entrainement", "evaluate", "code", "api"],
+        choices=["all", "train", "entrainement", "evaluate", "code", "api", "mlflow"],
         help="Flow name to execute",
     )
+    parser.add_argument("--n-estimators", type=int, default=100)
+    parser.add_argument("--max-depth", type=int, default=None)
+    parser.add_argument("--run-name", default=None)
     args = parser.parse_args()
 
     if args.flow == "all":
         all_flow()
     elif args.flow in ("train", "entrainement"):
-        train_flow()
+        train_flow(args.n_estimators, args.max_depth, args.run_name)
     elif args.flow == "evaluate":
         evaluate_flow()
     elif args.flow == "code":
         code_flow()
     elif args.flow == "api":
         api_flow()
+    elif args.flow == "mlflow":
+        mlflow_flow()
 
 
 if __name__ == "__main__":

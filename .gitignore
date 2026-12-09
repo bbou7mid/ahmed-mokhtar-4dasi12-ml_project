@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 .prefect/
 *.joblib
+mlflow.db
+mlruns/
+mlartifacts/
+mlflow.log
+last_run_id.txt
+confusion_matrix.png
+prefect.log
+uvicorn.log
